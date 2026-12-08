@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="studio_accent_cyan">#00E5FF</color>
+    <color name="studio_accent_purple">#B388FF</color>
+    <color name="studio_bg_dark">#121212</color>
+</resources>

@@ -2,16 +2,19 @@ package com.vikash.aimusicstudio
 
 import android.graphics.Color
 import android.os.Bundle
+import android.view.View
+import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.fragment.app.commit
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.vikash.aimusicstudio.ui.fragments.PlaceholderFragment
 
 class MainActivity : AppCompatActivity() {
 
-    private val containerId = 1001
+    private val containerId: Int by lazy { View.generateViewId() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -28,7 +31,7 @@ class MainActivity : AppCompatActivity() {
             setPadding(40, 36, 40, 24)
         }
 
-        val fragmentContainer = android.widget.FrameLayout(this).apply {
+        val fragmentContainer = FrameLayout(this).apply {
             id = containerId
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
@@ -46,11 +49,20 @@ class MainActivity : AppCompatActivity() {
             inflateMenu(R.menu.bottom_nav_menu)
             setOnItemSelectedListener { item ->
                 when (item.itemId) {
-                    R.id.nav_home -> openFragment(PlaceholderFragment.newInstance("Home Studio"))
-                    R.id.nav_create -> openFragment(PlaceholderFragment.newInstance("Create Song"))
-                    R.id.nav_library -> openFragment(PlaceholderFragment.newInstance("My Tracks"))
+                    R.id.nav_home -> {
+                        openFragment(PlaceholderFragment.newInstance("Home Studio"))
+                        true
+                    }
+                    R.id.nav_create -> {
+                        openFragment(PlaceholderFragment.newInstance("Create Song"))
+                        true
+                    }
+                    R.id.nav_library -> {
+                        openFragment(PlaceholderFragment.newInstance("My Tracks"))
+                        true
+                    }
+                    else -> false
                 }
-                true
             }
         }
 
@@ -65,8 +77,8 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun openFragment(fragment: Fragment) {
-        supportFragmentManager.beginTransaction()
-            .replace(containerId, fragment)
-            .commit()
+        supportFragmentManager.commit {
+            replace(containerId, fragment)
+        }
     }
 }

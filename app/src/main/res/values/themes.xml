@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.VikashAIMusicStudio" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/studio_accent_cyan</item>
+        <item name="colorSecondary">@color/studio_accent_purple</item>
+        <item name="android:colorBackground">@color/studio_bg_dark</item>
+        <item name="android:statusBarColor">@color/studio_bg_dark</item>
+        <item name="android:navigationBarColor">@color/studio_bg_dark</item>
+    </style>
+
+    <style name="Theme.VikashAIMusicStudio.Splash" parent="Theme.VikashAIMusicStudio" />
+</resources>

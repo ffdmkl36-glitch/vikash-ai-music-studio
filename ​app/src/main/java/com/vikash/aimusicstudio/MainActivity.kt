@@ -2,83 +2,81 @@ package com.vikash.aimusicstudio
 
 import android.graphics.Color
 import android.os.Bundle
-import android.view.View
+import android.view.Gravity
+import android.view.ViewGroup
 import android.widget.FrameLayout
-import android.widget.LinearLayout
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
-import androidx.fragment.app.Fragment
-import androidx.fragment.app.commit
 import com.google.android.material.bottomnavigation.BottomNavigationView
-import com.vikash.aimusicstudio.ui.fragments.PlaceholderFragment
 
 class MainActivity : AppCompatActivity() {
-
-    private val containerId: Int by lazy { View.generateViewId() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
-        val layout = LinearLayout(this).apply {
-            orientation = LinearLayout.VERTICAL
-            setBackgroundResource(R.drawable.bg_gradient_studio)
-        }
-
-        val header = TextView(this).apply {
-            text = "VIKASH AI MUSIC STUDIO"
-            textSize = 18f
-            setTextColor(Color.parseColor("#00E5FF"))
-            setPadding(40, 36, 40, 24)
-        }
-
-        val fragmentContainer = FrameLayout(this).apply {
-            id = containerId
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                0,
-                1f
+        val root = FrameLayout(this).apply {
+            layoutParams = ViewGroup.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT,
+                ViewGroup.LayoutParams.MATCH_PARENT
             )
+            setBackgroundColor(Color.parseColor("#141B2D"))
         }
 
-        val bottomNav = BottomNavigationView(this).apply {
-            layoutParams = LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT
-            )
-            setBackgroundColor(Color.parseColor("#111522"))
-            inflateMenu(R.menu.bottom_nav_menu)
-            setOnItemSelectedListener { item ->
-                when (item.itemId) {
-                    R.id.nav_home -> {
-                        openFragment(PlaceholderFragment.newInstance("Home Studio"))
-                        true
-                    }
-                    R.id.nav_create -> {
-                        openFragment(PlaceholderFragment.newInstance("Create Song"))
-                        true
-                    }
-                    R.id.nav_library -> {
-                        openFragment(PlaceholderFragment.newInstance("My Tracks"))
-                        true
-                    }
-                    else -> false
+        try {
+            val containerId = ViewGroup.generateViewId()
+            val container = FrameLayout(this).apply {
+                id = containerId
+                layoutParams = FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.MATCH_PARENT
+                ).apply {
+                    bottomMargin = 180
                 }
             }
-        }
+            root.addView(container)
 
-        layout.addView(header)
-        layout.addView(fragmentContainer)
-        layout.addView(bottomNav)
-        setContentView(layout)
+            val bottomNav = BottomNavigationView(this).apply {
+                layoutParams = FrameLayout.LayoutParams(
+                    FrameLayout.LayoutParams.MATCH_PARENT,
+                    FrameLayout.LayoutParams.WRAP_CONTENT
+                ).apply {
+                    gravity = Gravity.BOTTOM
+                }
+                inflateMenu(R.menu.bottom_nav_menu)
+                setOnItemSelectedListener { item ->
+                    val title = item.title?.toString() ?: "Home"
+                    supportFragmentManager.beginTransaction()
+                        .replace(containerId, PlaceholderFragment.newInstance(title))
+                        .commit()
+                    true
+                }
+            }
+            root.addView(bottomNav)
 
-        if (savedInstanceState == null) {
-            openFragment(PlaceholderFragment.newInstance("Home Studio"))
+            if (savedInstanceState == null) {
+                supportFragmentManager.beginTransaction()
+                    .replace(containerId, PlaceholderFragment.newInstance("Home"))
+                    .commit()
+            }
+
+            setContentView(root)
+        } catch (e: Throwable) {
+            showErrorOnScreen(e)
         }
     }
 
-    private fun openFragment(fragment: Fragment) {
-        supportFragmentManager.commit {
-            replace(containerId, fragment)
+    private fun showErrorOnScreen(error: Throwable) {
+        val scroll = ScrollView(this).apply {
+            setBackgroundColor(Color.parseColor("#141B2D"))
+            setPadding(32, 48, 32, 48)
         }
+        val tv = TextView(this).apply {
+            setTextColor(Color.WHITE)
+            textSize = 14f
+            text = "App Crash Detail:\n\n${error.javaClass.name}: ${error.message}\n\n${error.stackTraceToString().take(1200)}"
+        }
+        scroll.addView(tv)
+        setContentView(scroll)
     }
 }

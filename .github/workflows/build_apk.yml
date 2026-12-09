@@ -23,11 +23,10 @@ jobs:
         uses: gradle/gradle-build-action@v3
 
       - name: Build Debug APK
-        run: gradle assembleDebug
+        run: gradle assembleDebug --no-build-cache --rerun-tasks
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: vikash-ai-music-studio-debug-apk
           path: app/build/outputs/apk/debug/*.apk
-
